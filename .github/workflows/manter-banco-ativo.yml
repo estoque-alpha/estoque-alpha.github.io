@@ -1,0 +1,34 @@
+name: Manter banco ativo
+
+# O plano grátis do Supabase pausa o projeto depois de ~7 dias sem uso.
+# Esta tarefa faz uma consulta simples ao banco a cada 3 dias para mantê-lo
+# ativo. Ela não lê nem altera dados: sem login, o banco recusa a leitura
+# (o que já conta como uso), e a tarefa só confere que ele respondeu.
+on:
+  schedule:
+    - cron: "17 13 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar o Supabase
+        run: |
+          URL=$(grep -oP 'const SUPABASE_URL = "\K[^"]+' app.js)
+          KEY=$(grep -oP 'const SUPABASE_ANON_KEY = "\K[^"]+' app.js)
+          body=$(curl -s -m 30 -w '\n%{http_code}' -H "apikey: $KEY" "$URL/rest/v1/materias?select=id&limit=1" || true)
+          code=$(echo "$body" | tail -n1)
+          echo "Resposta do Supabase: HTTP $code"
+          echo "$body" | head -n -1
+          # 200 = leitura ok; 401 com código 42501 = o banco respondeu (permissão negada sem login)
+          if [ "$code" = "200" ] || echo "$body" | grep -q '42501'; then
+            echo "Banco ativo."
+          else
+            echo "::error::O banco não respondeu. Verifique o projeto no painel do Supabase."
+            exit 1
+          fi
