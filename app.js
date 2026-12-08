@@ -2,8 +2,8 @@
   "use strict";
 
   // ---------- Configuração do Supabase ----------
-  const SUPABASE_URL = "https://jfrdeijscuflxpuexqet.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_z7XVgAzqJy0z-4wF6UL4Mw_uuIYCrYV";
+  const SUPABASE_URL = "https://mquwgpnndutclyakeghu.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_oT2qeH9qtHsVRo-RFJZ_yQ_Dm2-W1Tr";
 
   const KEY = "estoque-mp-v1";           // chave antiga (dados locais) e prefixo de preferências
   const EMAIL_DOMAIN = "@estoque.app";   // e-mail interno, nunca mostrado ao usuário
